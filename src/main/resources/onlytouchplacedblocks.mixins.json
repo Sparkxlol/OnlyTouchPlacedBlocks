@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "sparkxlol.modid.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"BlockPlacedMixin",
+		"OnBlockMixin",
+		"BlockRemovedMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
