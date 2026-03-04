@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import sparkxlol.modid.tracker.PlacedBlockTracker;
 
@@ -25,6 +26,9 @@ public class OnBlockMixin {
                 
                 // Allows the player to stand on-top of a boat
                 if (state.isAir()) return;
+
+                // Allows the player to stand on obsidian (needed for nether portal and end gateway)
+                if (state.is(Blocks.OBSIDIAN)) return;
 
                 PlacedBlockTracker.BlockTouched(pos, player);
             }
