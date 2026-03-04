@@ -9,6 +9,7 @@ import com.mojang.serialization.Codec;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -55,6 +56,10 @@ public class PlacedBlockTracker {
                 loadedChunks.remove(chunk.getPos());
             }
         });
+
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            ResetTicksWaited();
+        });
     }
 
     public static void BlockPlaced(BlockPos pos) {
@@ -78,7 +83,6 @@ public class PlacedBlockTracker {
     }
 
     public static void BlockTouched(BlockPos pos, Player player) {
-        ticksWaited++;
         if (ticksWaited <= TICKS_TO_WAIT) return;
 
         ChunkPos chunkPos = new ChunkPos(pos);
@@ -86,5 +90,13 @@ public class PlacedBlockTracker {
         if (!loadedChunks.containsKey(chunkPos) || !loadedChunks.get(chunkPos).contains(pos)) {
             player.kill((ServerLevel) player.level());
         }
+    }
+
+    public static void ResetTicksWaited() {
+        ticksWaited = 0;
+    }
+
+    public static void IncrementTick() {
+        ticksWaited++;
     }
 }

@@ -7,17 +7,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import sparkxlol.modid.tracker.PlacedBlockTracker;
 
 @Mixin(Player.class)
 public class OnBlockMixin {
     @Inject(method = "tick", at = @At("HEAD"))
-    private void onPlayedTouchBlock(CallbackInfo cir) {
+    private void onTouchBlock(CallbackInfo cir) {
         Player player = (Player)(Object) this;
         
-        if (!player.level().isClientSide() && player.onGround()) {
-            BlockPos pos = player.getOnPos();
-            PlacedBlockTracker.BlockTouched(pos, player);
+        if (!player.level().isClientSide()) {
+            PlacedBlockTracker.IncrementTick();
+
+            if (player.onGround()) {
+                BlockPos pos = player.getOnPos();
+                BlockState state = player.level().getBlockState(pos);
+                
+                // Allows the player to stand on-top of a boat
+                if (state.isAir()) return;
+
+                PlacedBlockTracker.BlockTouched(pos, player);
+            }
         }
     }
 }
